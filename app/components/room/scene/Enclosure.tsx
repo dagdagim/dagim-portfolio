@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -16,6 +16,19 @@ const { x0, x1, z0, z1, h: H } = ROOM;
 const W = x1 - x0, D = z1 - z0, CX = (x0 + x1) / 2, CZ = (z0 + z1) / 2;
 const oak = new THREE.MeshStandardMaterial({ color: '#7A5233', roughness: 0.7 });
 const brass = new THREE.MeshStandardMaterial({ color: '#D9B26F', metalness: 0.75, roughness: 0.35 });
+
+/** Shown only from inside: behind the splash screen the walls are see-through, and what hangs on them would float. */
+function Indoors({ behind, children }: { behind: 'ceiling' | 'right'; children: ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  const frames = useRef(0);
+  useFrame(({ camera }) => {
+    if (!g.current) return;
+    // drawn for the first frames, under the loading picture, so nothing has to be prepared when the visitor flies in
+    const inside = behind === 'ceiling' ? camera.position.y < H : camera.position.x < x1;
+    g.current.visible = ++frames.current < 4 || inside;
+  });
+  return <group ref={g}>{children}</group>;
+}
 
 function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
@@ -99,15 +112,17 @@ function Ceiling() {
         <planeGeometry args={[W, D]} />
         <meshStandardMaterial color="#EDE6D6" roughness={0.95} />
       </mesh>
-      {beams.map((z) => (
-        <mesh key={z} position={[CX, H - 0.07, z]} material={oak}>
-          <boxGeometry args={[W, 0.14, 0.13]} />
+      <Indoors behind="ceiling">
+        {beams.map((z) => (
+          <mesh key={z} position={[CX, H - 0.07, z]} material={oak}>
+            <boxGeometry args={[W, 0.14, 0.13]} />
+          </mesh>
+        ))}
+        <mesh position={[L.pendant[0], H - 0.004, L.pendant[2]]} rotation={[Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.95, 56]} />
+          <meshStandardMaterial map={rose} transparent roughness={0.95} />
         </mesh>
-      ))}
-      <mesh position={[L.pendant[0], H - 0.004, L.pendant[2]]} rotation={[Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.95, 56]} />
-        <meshStandardMaterial map={rose} transparent roughness={0.95} />
-      </mesh>
+      </Indoors>
     </group>
   );
 }
@@ -171,35 +186,37 @@ function Pendant() {
         <cylinderGeometry args={[0.07, 0.085, 0.04, 24]} />
       </mesh>
       <group ref={swing}>
-        <mesh position={[0, -(drop - 0.36) / 2, 0]}>
-          <cylinderGeometry args={[0.006, 0.006, drop - 0.36, 6]} />
-          <meshStandardMaterial color="#2A211A" roughness={0.8} />
-        </mesh>
-        <Hot
-          id="pendant"
-          label={on ? 'Switch the ceiling lamp off' : 'Switch the ceiling lamp on'}
-          onSelect={() => {
-            flipped.current = performance.now() / 1000;
-            setOn((v) => !v);
-          }}
-          grow={1.04}
-          position={[0, -drop, 0]}
-          labelAt={[0, 0.5, 0]}
-        >
-          <mesh geometry={geo}>
-            <meshStandardMaterial ref={shade} map={map} emissive="#FFD28A" emissiveMap={map} side={THREE.DoubleSide} roughness={0.85} />
+        <Indoors behind="ceiling">
+          <mesh position={[0, -(drop - 0.36) / 2, 0]}>
+            <cylinderGeometry args={[0.006, 0.006, drop - 0.36, 6]} />
+            <meshStandardMaterial color="#2A211A" roughness={0.8} />
           </mesh>
-          <mesh position={[0, 0.37, 0]} material={brass}>
-            <cylinderGeometry args={[0.03, 0.04, 0.05, 20]} />
-          </mesh>
-          <mesh position={[0, 0.05, 0]}>
-            <sphereGeometry args={[0.07, 20, 14]} />
-            <meshBasicMaterial ref={bulb} toneMapped={false} />
-          </mesh>
-          <sprite position={[0, 0.03, 0]} scale={0.95} raycast={() => null}>
-            <spriteMaterial ref={halo} map={dot} color="#FFD28A" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
-          </sprite>
-        </Hot>
+          <Hot
+            id="pendant"
+            label={on ? 'Switch the ceiling lamp off' : 'Switch the ceiling lamp on'}
+            onSelect={() => {
+              flipped.current = performance.now() / 1000;
+              setOn((v) => !v);
+            }}
+            grow={1.04}
+            position={[0, -drop, 0]}
+            labelAt={[0, 0.5, 0]}
+          >
+            <mesh geometry={geo}>
+              <meshStandardMaterial ref={shade} map={map} emissive="#FFD28A" emissiveMap={map} side={THREE.DoubleSide} roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.37, 0]} material={brass}>
+              <cylinderGeometry args={[0.03, 0.04, 0.05, 20]} />
+            </mesh>
+            <mesh position={[0, 0.05, 0]}>
+              <sphereGeometry args={[0.07, 20, 14]} />
+              <meshBasicMaterial ref={bulb} toneMapped={false} />
+            </mesh>
+            <sprite position={[0, 0.03, 0]} scale={0.95} raycast={() => null}>
+              <spriteMaterial ref={halo} map={dot} color="#FFD28A" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+            </sprite>
+          </Hot>
+        </Indoors>
         <pointLight ref={light} position={[0, -drop - 0.12, 0]} color="#FFD9A0" distance={7} decay={1.5} />
       </group>
     </group>
@@ -403,18 +420,20 @@ export function Enclosure({ stripe }: { stripe: THREE.Texture }) {
         <mesh position={[CZ, H / 2, 0]} material={mats.side} receiveShadow>
           <planeGeometry args={[D, H]} />
         </mesh>
-        <mesh position={[CZ, 0.06, 0.012]} material={mats.trim}>
-          <boxGeometry args={[D, 0.12, 0.025]} />
-        </mesh>
-        <mesh position={[CZ, 2.95, 0.002]}>
-          <planeGeometry args={[D, 0.09]} />
-          <meshStandardMaterial map={stripe} roughness={0.8} />
-        </mesh>
-        <group position={[-0.75, 0, 0]}>
-          <EthiopiaMap />
-        </group>
-        <Baskets />
-        <Bench />
+        <Indoors behind="right">
+          <mesh position={[CZ, 0.06, 0.012]} material={mats.trim}>
+            <boxGeometry args={[D, 0.12, 0.025]} />
+          </mesh>
+          <mesh position={[CZ, 2.95, 0.002]}>
+            <planeGeometry args={[D, 0.09]} />
+            <meshStandardMaterial map={stripe} roughness={0.8} />
+          </mesh>
+          <group position={[-0.75, 0, 0]}>
+            <EthiopiaMap />
+          </group>
+          <Baskets />
+          <Bench />
+        </Indoors>
         {/* washes the map and the baskets */}
         <pointLight position={[0.5, 2.35, 1.5]} color="#FFDDAE" intensity={3.2} distance={4.6} decay={1.4} />
       </group>
