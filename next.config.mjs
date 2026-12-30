@@ -1,9 +1,12 @@
-/**
- * Auto-generated ESM config to replace next.config.ts for runtime.
- * Kept minimal to match the original TypeScript config.
- */
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  images: { formats: ['image/avif', 'image/webp'] },
+  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;

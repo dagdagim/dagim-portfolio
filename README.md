@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dagim Bekele: portfolio
 
-## Getting Started
+Two versions of one site, built with Next.js 16, React 19 and three.js (React Three Fiber):
 
-First, run the development server:
+- **The 3D room.** A desk scene you click through. The monitor opens DagiOS with every project, the phone shows the Flutter apps, the books on the shelf are skill groups, the printer prints the CV, the coffee ceremony is the About section and the letters are Contact. Capable desktops open it automatically.
+- **The quick version.** A fast, plain page for phones, slow connections and anyone in a hurry. It loads no 3D code.
+
+Visitors can switch either way, and the site remembers their choice. `?view=room` or `?view=quick` forces one.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | File |
+| --- | --- |
+| All text: projects, skills, timeline, links | `app/data/content.ts` |
+| The CV people download | `public/Dagim_Bekele_CV.pdf` (preview image: `public/img/me/cv-page.webp`) |
+| Project screenshots | `public/img/work/` |
+| Quick version | `app/page.tsx`, `app/components/quick/`, `app/globals.css` |
+| 3D room | `app/components/room/` (objects in `scene/`, positions and camera views in `positions.ts`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To add a project, add an entry to `projects` in `content.ts`. It appears on the quick page and in DagiOS. A project with `mobile: true` also shows on the phone.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The `flutter_app/` folder is the earlier Flutter web version of the portfolio, deployed to GitHub Pages by `.github/workflows/flutter-web-pages.yml`. This redesign doesn't touch it.
