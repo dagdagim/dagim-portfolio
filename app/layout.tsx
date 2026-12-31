@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: 'Dagim Bekele · Software engineer, Flutter and Next.js',
   description:
     'Dagim Bekele builds Flutter apps and Node.js / Next.js platforms in Addis Ababa: Geez Bid, TobiyaStudio, Digital Ekub, Mekdi Decor and more. Walk through his 3D desk or read the quick version.',
+  verification: { google: 'VyAwVU_by4T3ProyKuOxslxHYwNy31K1v5hZ_AVVkQY' },
   icons: { icon: '/img/me/portrait.webp', apple: '/img/me/portrait.webp' },
   openGraph: {
     title: 'Dagim Bekele · Software engineer',
